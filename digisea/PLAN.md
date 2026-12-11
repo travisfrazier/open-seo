@@ -16,12 +16,12 @@ Run `pnpm deploy:selfhost` (docs/SELF_HOSTING_CLOUDFLARE.md) with the default pa
 
 ### Accounts needed
 
-| Account | What for | Cost |
-| --- | --- | --- |
-| Cloudflare (Workers Paid, R2 enabled, a workers.dev subdomain) | Hosting, D1 database, KV, R2, Workflows | $5 a month. R2 needs a card on file even inside its free tier |
-| DataForSEO | All SEO and AI answer data | Pay as you go. New accounts get $1 free and the minimum top up is $50 |
-| treg (instead of DataForSEO, optional) | Same DataForSEO calls at the same rates, no $50 minimum | Pay as you go |
-| A domain zone on the same Cloudflare account (optional) | Serving it on something like seo.digisealabs.com via `CUSTOM_DOMAIN` | Set this before creating accounts; changing it later signs everyone out |
+| Account                                                        | What for                                                             | Cost                                                                    |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Cloudflare (Workers Paid, R2 enabled, a workers.dev subdomain) | Hosting, D1 database, KV, R2, Workflows                              | $5 a month. R2 needs a card on file even inside its free tier           |
+| DataForSEO                                                     | All SEO and AI answer data                                           | Pay as you go. New accounts get $1 free and the minimum top up is $50   |
+| treg (instead of DataForSEO, optional)                         | Same DataForSEO calls at the same rates, no $50 minimum              | Pay as you go                                                           |
+| A domain zone on the same Cloudflare account (optional)        | Serving it on something like seo.digisealabs.com via `CUSTOM_DOMAIN` | Set this before creating accounts; changing it later signs everyone out |
 
 The first visitor after a deploy becomes the admin, so the admin account has to be created right after the deploy finishes.
 
@@ -29,11 +29,11 @@ The first visitor after a deploy becomes the admin, so the admin account has to 
 
 Assumes 25 tracked prompts, one market (United States, English). OpenSEO collects one answer per prompt and engine per check.
 
-| Engine | Price per answer (scheduled) | Weekly (4 checks) | Daily (30 checks) |
-| --- | --- | --- | --- |
-| ChatGPT, Gemini, Google AI Overviews, Google AI Mode (all four together) | $0.0012 each | $0.48 | $3.60 |
-| Perplexity | about $0.04 | $4.00 | $30.00 |
-| Claude | about $0.18 | $18.00 | $135.00 |
+| Engine                                                                   | Price per answer (scheduled) | Weekly (4 checks) | Daily (30 checks) |
+| ------------------------------------------------------------------------ | ---------------------------- | ----------------- | ----------------- |
+| ChatGPT, Gemini, Google AI Overviews, Google AI Mode (all four together) | $0.0012 each                 | $0.48             | $3.60             |
+| Perplexity                                                               | about $0.04                  | $4.00             | $30.00            |
+| Claude                                                                   | about $0.18                  | $18.00            | $135.00           |
 
 - **First baseline run** and any manual "Run now" use live pricing: $0.004 per answer for the four main engines (25 prompts × 4 engines = $0.40), plus Perplexity and Claude at the prices above.
 - **Suggested starting setup:** the four main engines on a daily schedule, about $3.60 a month in DataForSEO plus $5 for Cloudflare. Add Perplexity or Claude only if the client asks about them, since one schedule covers every engine on a project.
@@ -73,15 +73,15 @@ Assumes 25 tracked prompts, one market (United States, English). OpenSEO collect
 
 ### The changes, in suggested order
 
-| Order | Branch | Change | Size | Upstream risk |
-| --- | --- | --- | --- | --- |
-| 1 | none | Daily schedule on the four main engines for repeated samples (gap 3) | Settings only | None |
-| 2 | `digisea/ai-visibility-embed` | AI visibility embed widget (gap 2) | Medium | Low, good upstream candidate |
-| 3 | none | Client login in front of the embed (gap 1, option A) | Cloudflare settings and one page | None |
-| 4 | `digisea/brand-aliases` | Brand aliases (gap 4) | Small | Low, good upstream candidate |
-| 5 | `digisea/viewer-role` | Read-only Viewer role (gap 1, option B), only if clients need to sign in to the app itself | Large | High |
-| 6 | `digisea/samples-per-prompt` | Several answers per prompt in one run (gap 3), only if the daily schedule isn't enough | Medium | Medium to high |
-| 7 | `digisea/rebrand` | DigiSea name and logo | Small | Low if kept to assets and config |
+| Order | Branch                        | Change                                                                                     | Size                             | Upstream risk                    |
+| ----- | ----------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- | -------------------------------- |
+| 1     | none                          | Daily schedule on the four main engines for repeated samples (gap 3)                       | Settings only                    | None                             |
+| 2     | `digisea/ai-visibility-embed` | AI visibility embed widget (gap 2)                                                         | Medium                           | Low, good upstream candidate     |
+| 3     | none                          | Client login in front of the embed (gap 1, option A)                                       | Cloudflare settings and one page | None                             |
+| 4     | `digisea/brand-aliases`       | Brand aliases (gap 4)                                                                      | Small                            | Low, good upstream candidate     |
+| 5     | `digisea/viewer-role`         | Read-only Viewer role (gap 1, option B), only if clients need to sign in to the app itself | Large                            | High                             |
+| 6     | `digisea/samples-per-prompt`  | Several answers per prompt in one run (gap 3), only if the daily schedule isn't enough     | Medium                           | Medium to high                   |
+| 7     | `digisea/rebrand`             | DigiSea name and logo                                                                      | Small                            | Low if kept to assets and config |
 
 **2. AI visibility embed.** Add an `AiVisibility` value to `EmbedWidget` (`src/shared/embeds.ts`) and a matching `WidgetTool` entry (`src/shared/mcp-contracts.ts`). Allow the existing read-only `get_ai_visibility_trend` and `get_ai_visibility_results` tools in the embed tool list (`embedRoutes.ts`). Add a new `src/client/widgets/AiVisibilityWidget.tsx` showing mention rate, citation rate, brand share and the trend. The embed page already sends `frame-ancestors *`, so it can be framed on a DigiSea domain.
 
